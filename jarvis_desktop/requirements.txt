@@ -1,0 +1,33 @@
+# ── Core ─────────────────────────────────────────
+openai>=1.30.0
+python-dotenv>=1.0.0
+
+# ── Voice Input ───────────────────────────────────
+SpeechRecognition>=3.10.0
+PyAudio>=0.2.14          # pip install pipwin && pipwin install pyaudio
+
+# ── Voice Output ──────────────────────────────────
+pyttsx3>=2.90            # offline TTS (no API key needed)
+elevenlabs>=1.5.0        # optional premium voice
+pygame>=2.5.0            # needed if using ElevenLabs
+
+# ── System Tray ───────────────────────────────────
+pystray>=0.19.5
+Pillow>=10.0.0           # icon rendering
+
+# ── Vision ────────────────────────────────────────
+opencv-python>=4.9.0
+mediapipe>=0.10.0
+ultralytics>=8.2.0       # YOLOv8 (downloads model on first use)
+pytesseract>=0.3.10      # also install Tesseract binary from GitHub
+pyautogui>=0.9.54        # screenshot capture
+
+# ── PC Automation ─────────────────────────────────
+pyautogui>=0.9.54
+
+# ── Browser (headless) ────────────────────────────
+selenium>=4.21.0
+webdriver-manager>=4.0.0
+
+# ── Web requests ─────────────────────────────────
+requests>=2.31.0
