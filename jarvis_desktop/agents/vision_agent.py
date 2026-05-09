@@ -94,20 +94,23 @@ class VisionAgent:
             return f"OCR error: {e}"
 
     def analyze_screen_with_ai(self, openai_client, question: str = "What's on the screen?") -> str:
-        """Send screenshot to GPT-4o Vision"""
+        """Send screenshot to GPT-4o / Groq Vision"""
         screen = self.capture_screenshot()
         _, buf = cv2.imencode(".jpg", screen, [cv2.IMWRITE_JPEG_QUALITY, 70])
         b64 = base64.b64encode(buf).decode("utf-8")
         try:
+            model_n = "gpt-4o"
+            if hasattr(openai_client, "base_url") and "groq" in str(openai_client.base_url):
+                model_n = "meta-llama/llama-4-scout-17b-16e-instruct"
+                
             resp = openai_client.chat.completions.create(
-                model="gpt-4o",
+                model=model_n,
                 messages=[{
                     "role": "user",
                     "content": [
                         {"type": "text", "text": question},
                         {"type": "image_url",
-                         "image_url": {"url": f"data:image/jpeg;base64,{b64}",
-                                       "detail": "low"}},
+                         "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
                     ],
                 }],
                 max_tokens=400,

@@ -222,6 +222,64 @@ class AutomationAgent:
             return f"No files matching '{name}' found."
         return "Found: " + ", ".join(m.name for m in matches)
 
+    def search_file_contents(self, query: str, search_dir: str = None) -> str:
+        """Naively search text files for a query string."""
+        import glob
+        if not search_dir:
+            search_dir = str(Path.home() / "Documents")
+        
+        results = []
+        try:
+            exts = ['*.txt', '*.md', '*.py', '*.json', '*.csv']
+            files = []
+            for ext in exts:
+                files.extend(glob.glob(os.path.join(search_dir, '**', ext), recursive=True))
+            
+            for fpath in files[:100]:
+                try:
+                    with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
+                        lines = f.readlines()
+                        for i, line in enumerate(lines):
+                            if query.lower() in line.lower():
+                                snippet = "".join(lines[max(0, i-2):min(len(lines), i+3)])
+                                results.append(f"File: {fpath}\nSnippet:\n{snippet}\n---")
+                                break
+                except Exception:
+                    pass
+            if not results:
+                return f"No matches found for '{query}' in {search_dir}."
+            return "Found matches:\n" + "\n".join(results[:5])
+        except Exception as e:
+            return f"Error searching files: {e}"
+
+    def execute_python_code(self, script_code: str) -> str:
+        """Saves script to a temp file and executes it, returning output."""
+        import tempfile
+        try:
+            fd, path = tempfile.mkstemp(suffix=".py", prefix="jarvis_script_")
+            with open(fd, 'w', encoding='utf-8') as f:
+                f.write(script_code)
+            
+            r = subprocess.run(["python", path], capture_output=True, text=True, timeout=30)
+            
+            try:
+                os.remove(path)
+            except:
+                pass
+            
+            out = r.stdout.strip()
+            err = r.stderr.strip()
+            
+            res = ""
+            if out: res += f"Output:\n{out}\n"
+            if err: res += f"Errors:\n{err}\n"
+            
+            return res[:1000] if res else "Script executed successfully with no output."
+        except subprocess.TimeoutExpired:
+            return "Execution timed out after 30 seconds."
+        except Exception as e:
+            return f"Failed to execute code: {e}"
+
     def handle_command(self, cmd: str) -> str:
         c = cmd.lower()
 
